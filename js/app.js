@@ -56,7 +56,7 @@ function sheetToPerfumes(rows){
     if (!v('ten')) return null;
     return { b: v('hang'), n: v('ten'), g: G[v('gioi_tinh').toLowerCase()] || 'unisex', tier: v('phan_khuc').toLowerCase() || 'designer',
       t: ids(v('huong_dau')), h: ids(v('huong_giua')), ba: ids(v('huong_cuoi')), s: sids(v('phong_cach')),
-      shopee: v('shopee'), lazada: v('lazada'), tiktok: v('tiktok'), url: v('link_thuong'), img: v('anh'), price: v('tam_gia') };
+      shopee: v('shopee'), lazada: v('lazada'), tiktok: v('tiktok'), url: v('link_thuong'), img: v('anh'), gia: v('gia'), ngay: v('ngay_gia'), price: v('tam_gia') };
   }).filter(p => p && (p.t.length + p.h.length + p.ba.length) > 0);
 }
 async function loadSheet(){
@@ -373,9 +373,17 @@ const SHOP = {
 function shopLinks(p){
   const q = `nước hoa ${p.b} ${p.n}`;
   const order = (C.SHOP_ORDER || ['shopee', 'lazada', 'tiktok']).filter(k => SHOP[k]);
-  return order.map(k => ({ k, label: SHOP[k].label, cls: SHOP[k].cls, url: p[k] || (k === order[0] && p.url) || SHOP[k].search(q), aff: !!p[k] }));
+  return order.map(k => ({ k, label: SHOP[k].label, cls: SHOP[k].cls, url: p[k] || SHOP[k].search(q), aff: !!p[k] }));
 }
 const safeUrl = u => /^https:\/\//i.test(u) ? u : '#';
+/* tên cửa hàng lấy từ link trang sản phẩm (cột link_thuong) */
+const STORES = [[/namperfume\./i, 'namperfume'], [/orchard\.vn/i, 'Orchard'], [/thegioinuochoa\./i, 'Thế Giới Nước Hoa']];
+function storeName(u){
+  if (!/^https:\/\//i.test(u || '')) return '';
+  const hit = STORES.find(([re]) => re.test(u));
+  if (hit) return hit[1];
+  try { return new URL(u).hostname.replace(/^www\./, ''); } catch(e) { return ''; }
+}
 let shown = [];
 function renderCards(){
   const mine = [...sel.top, ...sel.heart, ...sel.base];
@@ -388,12 +396,14 @@ function renderCards(){
     const links = shopLinks(p);
     const key = p.b + '|' + p.n;
     const fav = favs.includes(key);
+    const store = storeName(p.url);
     const ph = Bottles.render(design, { top: mix(p.t.length ? p.t : pAll.slice(0,1), '#eeeeee'), mid: mix(p.h.length ? p.h : pAll.slice(0,1), '#eeeeee'),
       base: mix(p.ba.length ? p.ba : pAll.slice(-1), '#eeeeee'), name: p.b, sub: p.n.toUpperCase(), width: 84 });
     return `<article class="card" data-i="${i}">
-      <div class="shot">${p.img ? `<img src="${esc(safeUrl(p.img))}" alt="${esc(p.b + ' ' + p.n)}" loading="lazy" referrerpolicy="no-referrer">` : `<div class="ph">${ph}<span>Ảnh minh hoạ</span></div>`}
-        <span class="badge">${s}% giống</span>${p.price ? `<span class="price">${esc(p.price)}</span>` : ''}</div>
+      <div class="shot">${p.img ? `${store ? `<a class="pic" href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener" data-shop="store" aria-label="Xem ${esc(p.b + ' ' + p.n)} tại ${esc(store)}">` : ''}<img src="${esc(safeUrl(p.img))}" alt="${esc(p.b + ' ' + p.n)}" loading="lazy" referrerpolicy="no-referrer">${store ? '</a>' : ''}<div class="ph" hidden>${ph}<span>Ảnh minh hoạ</span></div>` : `<div class="ph">${ph}<span>Ảnh minh hoạ</span></div>`}
+        <span class="badge">${s}% giống</span></div>
       <div class="top"><div><div class="brand">${esc(p.b)}${p.tier === 'niche' ? '<span class="niche">Niche</span>' : ''}</div><h4>${esc(p.n)}</h4><span class="tag">${G[p.g] || 'Unisex'}</span></div></div>
+      ${p.gia ? `<div class="cost"><b>${esc(p.gia)}</b><span>Giá tham khảo${store ? ' tại ' + esc(store) : ''}${p.ngay ? ', ' + esc(p.ngay) : ''}</span></div>` : p.price ? `<div class="cost"><b>${esc(p.price)}</b><span>Tầm giá tham khảo</span></div>` : ''}
       <div class="pct"><div class="meter"><i style="width:${s}%"></i></div></div>
       <div class="shared">${shared.map(id => `<span>✓ ${ALL[id].name}</span>`).join('')}${other.map(id => `<span class="no">${ALL[id].name}</span>`).join('')}</div>
       <div class="tried"><span class="lbl">Bạn đã thử chai này?</span><button type="button" data-x="thich">Thích</button><button type="button" data-x="khonghop">Không hợp</button><button type="button" data-x="chuathu">Chưa thử</button></div>
@@ -401,17 +411,23 @@ function renderCards(){
         <a href="${esc(safeUrl(links[0].url))}" class="btn buy" target="_blank" rel="noopener sponsored" data-shop="${links[0].k}">Xem trên ${links[0].label} ↗</a>
         <button type="button" class="icon-btn ${fav ? 'on' : ''}" aria-label="Lưu chai này" aria-pressed="${fav}">${fav ? '♥' : '♡'}</button>
       </div>
-      <div class="shops">${links.slice(1).map(l => `<a class="${l.cls}" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener sponsored" data-shop="${l.k}">${l.label}</a>`).join('')}</div>
+      <div class="shops">${store ? `<a class="st" href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener" data-shop="store">${esc(store)} ↗</a>` : ''}${links.slice(1).map(l => `<a class="${l.cls}" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener sponsored" data-shop="${l.k}">${l.label}</a>`).join('')}</div>
     </article>`;
   }).join('');
   Track.event('suggest', Object.assign(recipePayload(), { results: shown.map(x => `${x.p.b} ${x.p.n} (${x.s})`).join(' | ') }));
 }
+/* ảnh cửa hàng không tải được thì hiện lại chai minh hoạ */
+$('#cards').addEventListener('error', e => {
+  const img = e.target; if (img.tagName !== 'IMG') return;
+  const shot = img.closest('.shot'); const ph = shot && shot.querySelector('.ph');
+  (img.closest('a.pic') || img).remove(); if (ph) ph.hidden = false;
+}, true);
 $('#cards').addEventListener('click', e => {
   const card = e.target.closest('.card'); if (!card) return;
   const item = shown[+card.dataset.i]; if (!item) return;
   const label = `${item.p.b} ${item.p.n}`;
   const a = e.target.closest('a[data-shop]');
-  if (a) { Track.event('buy_click', { perfume: label, shop: a.dataset.shop }); return; }
+  if (a) { Track.event('buy_click', { perfume: label, shop: a.dataset.shop === 'store' ? storeName(a.href) : a.dataset.shop }); return; }
   const ib = e.target.closest('.icon-btn');
   if (ib) {
     const key = item.p.b + '|' + item.p.n;
