@@ -279,6 +279,8 @@ function pipetteSVG(color){
 let brewTimers = [];
 function brew(){
   const ov = $('#overlay');
+  // chưa nhập tên thì chai mặc định mang tên Tibo
+  if (!userName) { userName = 'Tibo'; $('#uname').value = userName; renderSide(); }
   const order = ['base', 'heart', 'top'];   // nhỏ từ dưới lên: tầng cuối, giữa, đầu
   const colors = order.map(t => mix(sel[t], '#ffffff'));
   $('#bottle-anim').innerHTML = bottleSVG(190, { animate: 'steps', nocap: true, dur: 3.6 });
