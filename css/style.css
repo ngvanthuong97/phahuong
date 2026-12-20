@@ -354,15 +354,10 @@ footer b{color:#fff}
 .saved .it .x{position:absolute;top:2px;right:4px;border:0;background:none;color:var(--muted);font-size:14px;padding:2px 4px}
 
 /* đồng ý ghi nhận */
-.consent{position:fixed;left:16px;bottom:16px;z-index:45;max-width:420px;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:0 14px 40px rgba(59,35,87,.2);font-size:14px}
-.consent p{margin:0 0 12px;color:var(--ink)}
-.consent a{color:var(--plum)}
-.consent div{display:flex;gap:8px}
-.consent .btn{padding:9px 16px;font-size:14px}
-.consent .btn-ghost{color:var(--plum);border-color:var(--line)}
-@media (max-width:960px){.consent{left:10px;right:10px;bottom:84px;max-width:none}}
-.overlay .chime.skip{right:auto;left:16px}
+@media (max-width:960px){.overlay .chime.skip{right:auto;left:16px}
 .card .tier{font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--mustard);margin-left:6px}
 .card .brand .niche{display:inline-block;margin-left:8px;font-size:10px;font-weight:700;letter-spacing:.1em;color:#a8761e;background:#fbf0d6;border-radius:999px;padding:2px 8px;vertical-align:1px}
 .hero-cta{display:flex;flex-wrap:wrap;gap:10px}
 .hero-cta .btn{margin:0!important}
+footer .fine{font-size:12px;opacity:.75;margin-top:10px}
+footer .fine a{color:inherit;text-decoration:underline}

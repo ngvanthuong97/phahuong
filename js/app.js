@@ -539,9 +539,6 @@ let tt;
 function toast(m){ const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2400); }
 
 /* ---------- ĐỒNG Ý GHI NHẬN ---------- */
-if (store.get('ph_consent', null) === null) $('#consent').hidden = false;
-$('#consent-ok').addEventListener('click', () => { store.set('ph_consent', 'yes'); $('#consent').hidden = true; });
-$('#consent-no').addEventListener('click', () => { store.set('ph_consent', 'no'); $('#consent').hidden = true; });
 
 /* ---------- KHỞI ĐỘNG ---------- */
 design = store.get('ph_design', 3); if (!Bottles.DESIGNS[design]) design = 3;

@@ -17,7 +17,7 @@
     window.gtag = function(){ dataLayer.push(arguments); };
     gtag('js', new Date()); gtag('config', C.GA_ID);
   }
-  function consented(){ try { return localStorage.getItem('ph_consent') !== 'no'; } catch(e) { return true; } }
+  function consented(){ try { const v = localStorage.getItem('ph_consent'); return v !== 'no' && v !== '"no"'; } catch(e) { return true; } }
   window.Track = {
     sid,
     event(type, data){
