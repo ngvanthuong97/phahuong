@@ -287,6 +287,7 @@ function brew(){
   $('#bottle-anim').classList.remove('shake');
   order.forEach((t, i) => { const p = $('#pip' + i); p.innerHTML = pipetteSVG(colors[i]); p.classList.remove('go'); });
   $('#bdrops').innerHTML = '';
+  clearResult();   // bỏ kết quả và danh sách chai của lần pha trước
   const name = t => sel[t][0] ? ALL[sel[t][0]].name.toLowerCase() : 'một chút hương nền';
   const steps = [
     [`Nhỏ hương cuối: ${name('base')}...`, 'Tầng 3 · Hương cuối'],
@@ -363,6 +364,19 @@ function showResult(scroll, fixedNo){
   try { history.replaceState(null, '', '#r=' + encodeRecipe()); } catch(e) {}
   if (scroll) $('#result').scrollIntoView({ behavior: 'smooth' });
 }
+
+/* Pha lại: xoá kết quả và danh sách chai gợi ý của lần trước */
+function clearResult(){
+  last = null; shown = [];
+  $('#cards').innerHTML = '';
+  $('#result').classList.remove('show');
+  try { history.replaceState(null, '', location.pathname + location.search); } catch(e) {}
+}
+$('#rebrew').addEventListener('click', e => {
+  e.preventDefault();
+  clearResult();
+  $('#lab').scrollIntoView({ behavior: 'smooth' });
+});
 
 const G = {nu:'Nữ', nam:'Nam', unisex:'Unisex'};
 const SHOP = {
