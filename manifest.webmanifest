@@ -1,0 +1,12 @@
+{
+  "name": "Tibo PhaHương",
+  "short_name": "Tibo PhaHương",
+  "start_url": "./",
+  "scope": "./",
+  "display": "browser",
+  "background_color": "#1f3b2d",
+  "theme_color": "#1f3b2d",
+  "icons": [
+    { "src": "assets/logo-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
