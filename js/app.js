@@ -422,10 +422,10 @@ function renderCards(){
       <div class="shared">${shared.map(id => `<span>✓ ${ALL[id].name}</span>`).join('')}${other.map(id => `<span class="no">${ALL[id].name}</span>`).join('')}</div>
       <div class="tried"><span class="lbl">Bạn đã thử chai này?</span><button type="button" data-x="thich">Thích</button><button type="button" data-x="khonghop">Không hợp</button><button type="button" data-x="chuathu">Chưa thử</button></div>
       <div class="foot">
-        <a href="${esc(safeUrl(links[0].url))}" class="btn buy" target="_blank" rel="noopener sponsored" data-shop="${links[0].k}">Xem trên ${links[0].label} ↗</a>
+        <a href="${esc(safeUrl(links[0].url))}" class="btn buy ${links[0].cls}" target="_blank" rel="noopener sponsored" data-shop="${links[0].k}">Xem trên ${links[0].label} ↗</a>
         <button type="button" class="icon-btn ${fav ? 'on' : ''}" aria-label="Lưu chai này" aria-pressed="${fav}">${fav ? '♥' : '♡'}</button>
       </div>
-      <div class="shops">${store ? `<a class="st" href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener" data-shop="store">${esc(store)} ↗</a>` : ''}${links.slice(1).map(l => `<a class="${l.cls}" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener sponsored" data-shop="${l.k}">${l.label}</a>`).join('')}</div>
+      <div class="shops">${store ? `<a class="st" href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener" data-shop="store">${esc(store)}</a>` : ''}${links.slice(1).map(l => `<a class="${l.cls}" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener sponsored" data-shop="${l.k}">${l.label}</a>`).join('')}</div>
     </article>`;
   }).join('');
   Track.event('suggest', Object.assign(recipePayload(), { results: shown.map(x => `${x.p.b} ${x.p.n} (${x.s})`).join(' | ') }));
