@@ -386,9 +386,8 @@ const SHOP = {
 };
 function shopLinks(p){
   const q = `nước hoa ${p.b} ${p.n}`;
-  const order = (C.SHOP_ORDER || ['shopee', 'lazada', 'tiktok']).filter(k => SHOP[k]);
-  /* sàn đã có link tiếp thị đứng trước để làm nút chính; còn lại giữ thứ tự SHOP_ORDER */
-  return order.map(k => ({ k, label: SHOP[k].label, cls: SHOP[k].cls, url: p[k] || SHOP[k].search(q), aff: !!p[k] })).sort((a, b) => b.aff - a.aff);
+  const order = (C.SHOP_ORDER || ['tiktok', 'shopee', 'lazada']).filter(k => SHOP[k]);
+  return order.map(k => ({ k, label: SHOP[k].label, cls: SHOP[k].cls, url: p[k] || SHOP[k].search(q), aff: !!p[k] }));
 }
 const safeUrl = u => /^https:\/\//i.test(u) ? u : '#';
 /* tên cửa hàng lấy từ link trang sản phẩm (cột link_thuong) */

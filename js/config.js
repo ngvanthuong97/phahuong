@@ -16,5 +16,5 @@ window.PHAHUONG_CONFIG = {
   GA_ID: '',
 
   // Thứ tự ưu tiên sàn khi một chai có nhiều link (sàn đầu tiên là nút chính)
-  SHOP_ORDER: ['shopee', 'lazada', 'tiktok'],
+  SHOP_ORDER: ['tiktok', 'shopee', 'lazada'],
 };
