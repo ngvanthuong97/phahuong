@@ -13,8 +13,12 @@ Trang chạy tĩnh trên GitHub Pages, không cần máy chủ.
 | `js/config.js` | **Cấu hình duy nhất cần sửa**: Apps Script URL, GA4, thứ tự sàn |
 | `js/data.js` | 29 nguyên liệu, 8 phong cách, 3 tầng hương |
 | `js/perfumes.js` | Danh sách chai dự phòng (khi chưa nối Sheet) |
-| `js/bottles.js` | 4 mẫu chai SVG |
-| `js/app.js` | Toàn bộ logic: chọn, điều chế, chấm điểm giống, thẻ gợi ý, tủ hương, chia sẻ |
+| `js/bottles.js` | 4 mẫu chai SVG, dùng khi máy không chạy được 3D |
+| `js/scene.js` | Cảnh 3D: 4 mẫu chai thuỷ tinh, nước hương, nền rừng, chụp ảnh chai |
+| `vendor/` | three.js 0.180 để sẵn trong repo |
+| `assets/nl/` | Ảnh 29 nguyên liệu (CC BY 2.0, tác giả ghi ở `nguon-anh.html`, phải giữ trang này) |
+| `assets/chai/` | Ảnh chai có sẵn; chai mới trong Sheet dùng thẳng link ảnh ở cột `anh` |
+| `js/app.js` | Toàn bộ logic: chọn, điều chế, chấm điểm giống, thẻ gợi ý và nút mua, xuất ảnh, link chia sẻ |
 | `js/track.js` | Ghi nhận sự kiện ẩn danh |
 | `apps-script/` | Code Google Apps Script và hướng dẫn nối Google Sheet |
 | `data/danh-sach-chai.csv` | Bản CSV của danh sách chai (đã nạp sẵn vào Sheet) |
@@ -32,3 +36,6 @@ rồi mở http://localhost:8000
 Khi có tên miền (ví dụ tiboworld.com), có 2 cách:
 1. Trỏ cả tên miền về GitHub Pages (Settings > Pages > Custom domain), web nằm ở `tiboworld.com/phahuong` nếu repo trang chủ là `ngvanthuong97.github.io`.
 2. Hoặc đặt chuyển hướng `tiboworld.com/phahuong` → `https://ngvanthuong97.github.io/phahuong/` ở nhà cung cấp tên miền.
+
+## Khi sửa CSS hoặc JS
+Tăng số `?v=` trong `index.html` (và dòng `import('./scene.js?v=…')` trong `js/app.js`) để trình duyệt của khách lấy bản mới.

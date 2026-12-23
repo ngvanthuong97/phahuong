@@ -6,182 +6,99 @@
 <title>Tibo PhaHương · Pha chai nước hoa của riêng bạn</title>
 <meta name="apple-mobile-web-app-title" content="Tibo PhaHương">
 <meta name="application-name" content="Tibo PhaHương">
-<meta name="description" content="Chọn phong cách hoặc phối 3 tầng hương, Tibo pha cho bạn một chai mang tên bạn và gợi ý những chai nước hoa thật giống nhất.">
+<meta name="description" content="Chọn phong cách hoặc phối 3 tầng hương, pha một chai nước hoa 3D mang tên bạn và xem những chai nước hoa thật giống nhất.">
 <meta property="og:title" content="Tibo PhaHương">
 <meta property="og:description" content="Pha một chai hương của riêng bạn, rồi tìm chai nước hoa thật giống nhất.">
-<meta property="og:image" content="https://ngvanthuong97.github.io/phahuong/assets/og.jpg">
-<meta name="theme-color" content="#1f3b2d">
+<meta property="og:image" content="https://ngvanthuong97.github.io/phahuong/assets/og.jpg?v=3">
+<meta name="theme-color" content="#2f4427">
 <link rel="icon" href="assets/logo.png">
 <link rel="apple-touch-icon" href="assets/logo-512.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Noto+Serif+Display:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=3">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
+<main>
+  <section class="stage" id="stage" aria-label="Chai nước hoa 3D của bạn">
+    <canvas id="gl"></canvas>
+    <div class="flat" id="flat" hidden></div>
+    <header><img src="assets/logo.png" alt=""><span>Pha Hương</span></header>
+    <h1 id="title">Pha chai hương của riêng bạn</h1>
+    <div class="tags" id="tags" aria-hidden="true">
+      <div data-k="top"><b>Hương đầu</b><span></span></div>
+      <div data-k="heart"><b>Hương giữa</b><span></span></div>
+      <div data-k="base"><b>Hương cuối</b><span></span></div>
+    </div>
+    <p class="step" id="step" role="status"></p>
+    <p class="drag" id="drag">Kéo để xoay chai</p>
+  </section>
 
+  <section class="panel" id="panel">
+    <div id="mixer">
+      <label class="name" for="uname">Tên in trên chai<input id="uname" type="text" maxlength="18" autocomplete="off" placeholder="Nhập tên của bạn"></label>
 
-<nav>
-  <div class="wrap">
-    <a class="logo" href="#"><img class="mark" src="assets/logo.png" alt="Tibo"><span>Pha Hương<small>cùng Tibo</small></span></a>
-    <div class="links"><a href="#how">3 tầng hương</a><a href="#lab">Phòng điều chế</a><a href="#saved-wrap" id="nav-saved">Tủ hương</a><a href="https://www.tiktok.com/@tibo.studio" target="_blank" rel="noopener">Về Tibo</a></div>
+      <details class="fold" id="fold" open>
+        <summary><span class="pic" id="shapePic" aria-hidden="true"></span><h2>Mẫu chai</h2><span class="now" id="shapeNow"></span><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <div class="shapes" id="shapes" role="group" aria-label="Mẫu chai"></div>
+      </details>
+
+      <h2>Phong cách <small>tối đa 2</small></h2>
+      <div class="styles" id="styles"></div>
+
+      <h2>Nguyên liệu <small>mỗi tầng tối đa 3</small></h2>
+      <div class="seg" id="tiers" role="group" aria-label="Tầng hương"></div>
+      <p class="note" id="tierNote"></p>
+      <div class="notes" id="notes"></div>
+
+      <form id="ask">
+        <label for="q">Bạn muốn mùi như thế nào?</label>
+        <div class="ask"><input id="q" type="text" autocomplete="off" placeholder="Ví dụ: hoa hồng, đi hẹn hò"><button type="submit">Gợi ý</button></div>
+        <p id="say" role="status"></p>
+      </form>
+    </div>
+
+    <div id="result" hidden>
+      <p class="owner" id="owner"></p>
+      <h2 class="rname" id="rname" tabindex="-1"></h2>
+      <div class="acts"><button id="share" type="button">Xuất ảnh chai</button><button id="copy" type="button">Sao chép link</button><button id="edit" type="button">Chỉnh lại</button></div>
+      <p class="linkbox" id="linkSay" role="status"></p>
+      <h2>Mùi hương bạn vừa pha</h2>
+      <p class="rdesc" id="rdesc"></p>
+      <div class="bars" id="bars"></div>
+      <section class="real" aria-labelledby="realT">
+        <h2 id="realT">Chai thật mang mùi hương này</h2>
+        <div class="seg" id="sex" role="group" aria-label="Lọc theo giới tính"></div>
+        <article class="best" id="best" tabindex="-1"></article>
+        <h3 id="moreT">Gần giống tiếp theo</h3>
+        <ol id="matches"></ol>
+        <button class="wide" id="more" type="button">Xem thêm chai</button>
+        <p class="fine">Độ giống tính theo nguyên liệu và phong cách, tầng hương đã rút gọn. Giá chỉ để tham khảo. Khi bạn mua qua các nút này, Pha Hương có thể nhận hoa hồng và giá bạn trả không đổi.</p>
+      </section>
+    </div>
+    <p class="foot">Web ghi nhận ẩn danh và có link tiếp thị. <a href="chinh-sach.html">Chính sách dữ liệu</a>, <a href="nguon-anh.html">nguồn ảnh nguyên liệu</a>, <a href="https://www.tiktok.com/@tibo.studio" target="_blank" rel="noopener">Tibo Studio</a></p>
+    <div class="go"><button id="brew" type="button">Điều chế</button></div>
+  </section>
+</main>
+<dialog id="sheet" aria-labelledby="sheetT">
+  <div class="dhead"><h2 id="sheetT">Ảnh chai của bạn</h2><button id="shut" type="button" aria-label="Đóng"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+  <div class="shot"><img id="shot" alt="Ảnh chai nước hoa để chia sẻ"></div>
+  <div class="dside">
+    <div class="seg" id="fmt" role="group" aria-label="Khổ ảnh"><button type="button" data-f="post" aria-pressed="true">Bài đăng 4:5</button><button type="button" data-f="story" aria-pressed="false">Story 9:16</button></div>
+    <label class="name" for="sname">Tên in trên chai<input id="sname" type="text" maxlength="18" autocomplete="off" placeholder="Nhập tên của bạn"></label>
+    <button class="save" id="save" type="button">Tải ảnh về</button>
+    <button class="alt" id="copy2" type="button">Sao chép link chai này</button>
+    <p class="linkbox" id="linkSay2" role="status"></p>
+    <p id="saveSay" role="status"></p>
   </div>
-</nav>
-
-<header class="hero">
-  <div class="wrap">
-    <div class="hero-copy">
-      <span class="eyebrow">Cùng Tibo &amp; Wisp khám phá mùi hương</span>
-      <h1>Pha một chai hương <em>của riêng bạn</em></h1>
-      <p>Chọn phong cách hoặc tự phối 3 tầng hương. Tibo sẽ điều chế một chai mẫu, rồi Wisp đánh hơi tìm những chai thật trên thị trường giống nhất, kể cả chai bạn chưa từng thử.</p>
-      <div class="hero-cta"><a href="#lab" class="btn btn-gold">Bắt đầu pha hương ✦</a>
-      <a href="#how" class="btn btn-ghost">Tìm hiểu 3 tầng hương</a></div>
-      <div class="stats"><div><b>29</b>nguyên liệu</div><div><b>8</b>phong cách</div><div><b id="stat-count">55</b>chai tham khảo*</div></div>
-    </div>
-  </div>
-</header>
-
-<section id="how">
-  <div class="wrap">
-    <div class="sec-head">
-      <h2>Một chai nước hoa có 3 tầng hương</h2>
-      <p>Mùi hương thay đổi theo thời gian trên da. Hiểu 3 tầng là chọn được chai hợp với mình mà không cần ngửi thử.</p>
-    </div>
-    <div class="pyr-wrap">
-      <svg class="pyr-svg" id="pyr-svg" viewBox="0 0 420 380" role="img" aria-label="Tháp 3 tầng hương"></svg>
-      <div class="pyr-detail" id="pyr-detail" aria-live="polite"></div>
-    </div>
-  </div>
-</section>
-
-<section id="lab">
-  <div class="wrap">
-    <div class="sec-head">
-      <h2>Phòng điều chế</h2>
-      <p>Chọn nhanh theo phong cách, hoặc vào tab "Tự chọn 3 tầng" để phối từng nguyên liệu.</p>
-    </div>
-    <div class="lab">
-      <div class="panel">
-        <div class="tabs" role="tablist">
-          <button id="tab-style" class="on" type="button">Chọn theo phong cách</button>
-          <button id="tab-notes" type="button">Tự chọn 3 tầng hương</button>
-        </div>
-        <div id="pane-style">
-          <p class="hint">Chọn tối đa 2 phong cách. Tibo sẽ tự đề xuất nguyên liệu, bạn có thể chỉnh lại ở tab bên cạnh.</p>
-          <div class="styles" id="styles"></div>
-        </div>
-        <div id="pane-notes" hidden>
-          <p class="hint">Mỗi tầng chọn tối đa 3 nguyên liệu.</p>
-          <div class="tiers" id="tiers"></div>
-        </div>
-        <div class="saved-wrap" id="saved-wrap" hidden><h4>Tủ hương của bạn</h4><div class="saved" id="saved"></div></div>
-        <div class="filters">Gợi ý cho:
-          <button type="button" data-g="all" class="on">Tất cả</button>
-          <button type="button" data-g="nu">Nữ</button>
-          <button type="button" data-g="nam">Nam</button>
-          <button type="button" data-g="unisex">Unisex</button>
-        </div>
-      </div>
-
-      <aside class="side">
-        <div class="panel">
-          <h3>Chai của bạn</h3>
-          <p class="sub" id="side-sub">Chưa có nguyên liệu nào</p>
-          <label class="namebox">Tên in trên chai<input id="uname" maxlength="18" placeholder="Nhập tên của bạn" autocomplete="off"></label>
-          <div class="designs" id="designs"></div>
-          <div class="bottle-wrap" id="bottle-small"></div>
-          <div class="pyr" id="pyr"></div>
-          <button class="btn btn-gold brew" id="brew" type="button" disabled>Điều chế ✦</button>
-          <div class="wisp-tip">
-            <img src="assets/wisp-ngui.png" alt="Wisp">
-            <div class="bubble" id="tip"><b>Wisp:</b> Chọn thử một phong cách đi, mũi mình thính lắm!</div>
-          </div>
-        </div>
-      </aside>
-    </div>
-  </div>
-</section>
-
-<section id="result">
-  <div class="wrap">
-    <div class="res-top">
-      <div class="res-bottle"><div class="halo"></div><div id="bottle-big"></div></div>
-      <div class="res-info">
-        <span class="eyebrow" id="res-no">Công thức số 027</span>
-        <h2 id="res-name">Bình minh <em>Cam bergamot</em></h2>
-        <p class="desc" id="res-desc"></p>
-        <div class="notes3" id="res-notes"></div>
-        <div class="profile" id="res-profile"></div>
-        <div class="res-actions">
-          <button class="btn btn-gold" type="button" id="save-recipe">Lưu vào tủ hương</button>
-          <button class="btn btn-ghost" type="button" id="share">Xuất ảnh chia sẻ</button>
-          <button class="btn btn-ghost" type="button" id="copy-link">Sao chép link</button>
-          <a class="btn btn-ghost" href="#lab" id="rebrew">Pha lại</a>
-        </div>
-      </div>
-    </div>
-
-    <div class="match-h">
-      <div><h3>Wisp đánh hơi được những chai này</h3><p>Sắp xếp theo độ giống với công thức của bạn. Bấm ♡ để lưu, hoặc cho biết bạn đã thử chai nào.</p></div>
-    </div>
-    <div class="cards" id="cards"></div>
-
-    <div class="feedback">
-      <div class="l"><img src="assets/wisp-an.png" alt="Wisp"><div><h4 id="fb-q">Kết quả có đúng gu của bạn không?</h4><p id="fb-p">Mỗi lần bạn đánh giá, Wisp sẽ đánh hơi chuẩn hơn cho mọi người.</p></div></div>
-      <div class="b">
-        <button class="btn btn-gold" type="button" data-fb="1">Đúng gu 👍</button>
-        <button class="btn btn-ghost" type="button" data-fb="0">Chưa đúng 👎</button>
-      </div>
-    </div>
-  </div>
-</section>
-
-<footer>
-  <div class="wrap">
-    <div>
-      <p><b>Pha Hương</b> · một trải nghiệm nhỏ của <a href="https://www.tiktok.com/@tibo.studio" target="_blank" rel="noopener" style="color:var(--mustard-2)">Tibo Studio</a></p>
-      <p>* Dữ liệu tầng hương tổng hợp từ thông tin công bố của các hãng và được rút gọn về nhóm nguyên liệu chung, chỉ mang tính tham khảo.</p>
-      <p class="fine">Web ghi nhận ẩn danh và có link tiếp thị · <a href="chinh-sach.html">Chi tiết</a></p>
-    </div>
-  </div>
-</footer>
-
-<div class="overlay" id="overlay" aria-live="polite">
-  <img class="wisp-run" src="assets/wisp-chay.png" alt="">
-  <div class="stage">
-    <div class="glow"></div><div class="ring"></div><div class="ring r2"></div>
-    <div class="pip" id="pip0"></div><div class="pip" id="pip1"></div><div class="pip" id="pip2"></div>
-    <div id="bdrops"></div>
-    <div class="big-bottle" id="bottle-anim"></div>
-    <div id="particles"></div>
-    <div class="msg" id="brew-msg">Đang chuẩn bị...</div>
-  </div>
-  <img class="wisp-sniff" src="assets/tibo.png" alt="" style="width:150px">
-  <div class="bar"><i></i></div>
-  <div class="flash" id="flash"></div>
-  <button class="chime" type="button" id="chime">🔔 Âm thanh: bật</button>
-  <button class="chime skip" type="button" id="skip">Bỏ qua ›</button>
-</div>
-
-<div class="mbar" id="mbar">
-  <div class="mb" id="mb-bottle"></div>
-  <div class="mt"><b id="mb-name">Chai của bạn</b><span id="mb-sub">Chọn ít nhất 2 nguyên liệu</span></div>
-  <button class="btn btn-gold" type="button" id="mb-brew" disabled>Điều chế ✦</button>
-</div>
-<div class="modal" id="modal"><div class="box">
-  <div class="fmt"><button type="button" data-f="post" class="on">Bài đăng 4:5</button><button type="button" data-f="story">Story 9:16</button></div>
-  <img id="share-img" alt="Ảnh chai nước hoa để chia sẻ">
-  <div class="row"><a class="btn btn-gold" id="share-dl" download="pha-huong.png" href="#">Tải ảnh về</a><button class="btn btn-ghost" type="button" id="share-close">Đóng</button></div>
-</div></div>
-<div class="toast" id="toast"></div>
-<script src="js/config.js"></script>
-<script src="js/track.js"></script>
-<script src="js/data.js"></script>
-<script src="js/perfumes.js"></script>
-<script src="js/icons.js"></script>
-<script src="js/bottles.js"></script>
-<script src="js/logo-data.js"></script>
-<script src="js/app.js"></script>
+</dialog>
+<script src="js/config.js?v=3"></script>
+<script src="js/track.js?v=3"></script>
+<script src="js/data.js?v=3"></script>
+<script src="js/perfumes.js?v=3"></script>
+<script src="js/bottles.js?v=3"></script>
+<script type="module" src="js/app.js?v=3"></script>
 </body>
 </html>
