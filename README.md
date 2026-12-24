@@ -38,4 +38,4 @@ Khi có tên miền (ví dụ tiboworld.com), có 2 cách:
 2. Hoặc đặt chuyển hướng `tiboworld.com/phahuong` → `https://ngvanthuong97.github.io/phahuong/` ở nhà cung cấp tên miền.
 
 ## Khi sửa CSS hoặc JS
-Tăng số `?v=` trong `index.html` (và dòng `import('./scene.js?v=…')` trong `js/app.js`) để trình duyệt của khách lấy bản mới.
+Chạy `sh tools/doi-phien-ban.sh` trước khi đưa lên. Lệnh này tăng số `?v=` của mọi file CSS và JS để trình duyệt của khách lấy bản mới.

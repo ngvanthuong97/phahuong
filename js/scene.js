@@ -1,6 +1,6 @@
 /* Cảnh 3D: chai thuỷ tinh, chất lỏng ba tầng, màn sương màu và ảnh nguyên liệu */
 import * as THREE from 'three';
-import { toCreasedNormals } from '../vendor/BufferGeometryUtils.js';
+import { toCreasedNormals } from '../vendor/toCreasedNormals.js';
 
 const NOISE = `
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -357,8 +357,12 @@ export function createScene(canvas, stage, { still }){
   }
 
   /* máy yếu: khung hình chậm liên tục thì tự giảm độ nét cảnh 3D */
-  let raf = 0, prev = 0, on = true, slow = 0;
-  const loop = t => { raf = requestAnimationFrame(loop); const dt = Math.min(.05, (t - prev) / 1000 || 0); prev = t; if (!on) return; frame(dt);
+  let raf = 0, prev = 0, wait = 0, on = true, slow = 0;
+  /* lúc đứng yên chỉ vẽ khoảng 30 khung một giây cho đỡ tốn pin */
+  const loop = t => { raf = requestAnimationFrame(loop); const dt = Math.min(.05, (t - prev) / 1000 || 0); prev = t; if (!on) return;
+    wait += dt; const busy = drag !== null || brewT >= 0 || Math.abs(vy) >= .002 || stir > .02;
+    if (!busy && wait < 1 / 31) return;
+    frame(Math.min(.05, wait)); wait = 0;
     slow = dt > .03 ? slow + 1 : Math.max(0, slow - 1); if (slow > 45 && quality > .5) { quality -= .25; slow = 0; resize(); } };
   new IntersectionObserver(e => { on = e[0].isIntersecting; }).observe(stage);
   return {
@@ -366,7 +370,6 @@ export function createScene(canvas, stage, { still }){
     setName(n){ name = n; drawLabel(); },
     refreshLabel: drawLabel,
     start(){ resize(); new ResizeObserver(() => { resize(); frame(0); }).observe(stage); frame(0); if (!still) raf = requestAnimationFrame(loop); },
-    stop(){ cancelAnimationFrame(raf); },
     paint(){ if (still) frame(0); },
   };
 }

@@ -1,5 +1,5 @@
 /* Pha Hương · 4 mẫu chai nước hoa vẽ bằng SVG
-   Bottles.render(design, {top, mid, base, name, sub, animate, width, empty})
+   Bottles.render(design, {top, mid, base, name, sub, width, empty})
    top/mid/base: mã màu hex của 3 tầng hương */
 (function(){
   let seq = 0;
@@ -18,7 +18,7 @@
   const DESIGNS = {
     /* 1. Vuông cổ điển: thân kính dày, nắp đen bóng viền vàng */
     1: {
-      name:'Vuông cổ điển', desc:'Thân kính dày, đáy nặng, nắp đen bóng viền vàng. Sang trọng, kiểu chai hiệu.',
+      name:'Vuông cổ điển',
       outer: rr(46,118,148,206,18), inner: rr(58,130,124,176,10), top:130, bottom:306, floor:326,
       defs: id => GOLD(id)+`<linearGradient id="${id}cap" x1="0" x2="1"><stop offset="0" stop-color="#050307"/><stop offset=".3" stop-color="#3a3340"/><stop offset=".42" stop-color="#8d8494"/><stop offset=".55" stop-color="#2a2430"/><stop offset="1" stop-color="#050307"/></linearGradient>`,
       cap: id => `<rect x="98" y="102" width="44" height="20" rx="3" fill="#fff" opacity=".35" stroke="#fff" stroke-opacity=".6"/>
@@ -32,7 +32,7 @@
     },
     /* 2. Giọt sương: thân giọt nước, nắp gỗ tròn */
     2: {
-      name:'Giọt sương', desc:'Thân bầu như giọt sương, nắp gỗ tròn vân tự nhiên. Mềm mại, hợp chất rừng của Tibo.',
+      name:'Giọt sương',
       outer:'M120 112C152 112 206 196 206 244A86 86 0 0 1 34 244C34 196 88 112 120 112Z',
       inner:'M120 128C146 128 194 202 194 246A74 74 0 0 1 46 246C46 202 94 128 120 128Z', top:128, bottom:320, floor:332,
       defs: id => GOLD(id)+`<radialGradient id="${id}wood" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#d9a877"/><stop offset=".55" stop-color="#9a6337"/><stop offset="1" stop-color="#4f2f17"/></radialGradient>`,
@@ -48,7 +48,7 @@
     },
     /* 3. Lăng trụ: thân cắt mặt như pha lê, nắp vàng nhiều mặt */
     3: {
-      name:'Lăng trụ pha lê', desc:'Thân cắt nhiều mặt như pha lê, nắp vàng cao. Bắt sáng đẹp, nổi bật khi chụp ảnh.',
+      name:'Lăng trụ pha lê',
       outer:'M70 120L170 120L198 150L198 300L170 328L70 328L42 300L42 150Z',
       inner:'M76 132L164 132L186 155L186 296L164 316L76 316L54 296L54 155Z', top:132, bottom:316, floor:330,
       defs: id => GOLD(id),
@@ -65,7 +65,7 @@
     },
     /* 4. Trăng tròn: thân tròn dẹt, nắp vàng kèm hai lá non như logo Tibo */
     4: {
-      name:'Trăng tròn', desc:'Thân tròn như mặt trăng, nắp vàng với hai lá non giống logo Tibo. Dễ thương, dễ nhận ra.',
+      name:'Trăng tròn',
       outer: circ(120,228,96), inner: circ(120,228,84), top:144, bottom:312, floor:330,
       defs: id => GOLD(id),
       cap: id => `<rect x="106" y="114" width="28" height="22" rx="3" fill="#fff" opacity=".35" stroke="#fff" stroke-opacity=".6"/>
@@ -91,20 +91,11 @@
     const lvl = d.top + (d.bottom - d.top) * 0.06;  // mức chất lỏng: gần đầy
     const H = d.bottom - lvl;
     const op = empty ? 0.18 : 0.93;
-    const y0 = d.bottom + 2;
-    let anim = '';
-    if (o.animate === 'steps') {        // đổ lần lượt: tầng cuối, giữa, đầu
-      const y1 = d.bottom - H*0.36, y2 = d.bottom - H*0.68;
-      anim = `<animate attributeName="y" dur="${o.dur||3.6}s" fill="freeze" values="${y0};${y0};${y1};${y1};${y2};${y2};${lvl};${lvl}" keyTimes="0;0.1;0.25;0.36;0.52;0.63;0.8;1"/>`;
-    } else if (o.animate) {
-      anim = `<animate attributeName="y" from="${y0}" to="${lvl}" dur="3.2s" fill="freeze"/>`;
-    }
-    const startY = o.animate ? y0 : lvl;
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 240 340" role="img" aria-label="Chai nước hoa ${esc(name)}">
 <defs>
   <clipPath id="${id}o"><path d="${d.outer}"/></clipPath>
   <clipPath id="${id}i"><path d="${d.inner}"/></clipPath>
-  <clipPath id="${id}lv"><rect x="0" y="${startY}" width="240" height="400">${anim}</rect></clipPath>
+  <clipPath id="${id}lv"><rect x="0" y="${lvl}" width="240" height="400"></rect></clipPath>
   <linearGradient id="${id}liq" x1="0" x2="0" y1="${lvl}" y2="${d.bottom}" gradientUnits="userSpaceOnUse">
     <stop offset="0" stop-color="${top}" stop-opacity="${op}"/><stop offset=".27" stop-color="${top}" stop-opacity="${op}"/>
     <stop offset=".39" stop-color="${mid}" stop-opacity="${op}"/><stop offset=".6" stop-color="${mid}" stop-opacity="${op}"/>
@@ -124,7 +115,7 @@
   <g clip-path="url(#${id}lv)">
     <rect x="0" y="${lvl}" width="240" height="${H+2}" fill="url(#${id}liq)"/>
   </g>
-  <rect x="0" y="${startY}" width="240" height="2.2" fill="#fff" opacity="${empty?0:.55}">${anim}</rect>
+  <rect x="0" y="${lvl}" width="240" height="2.2" fill="#fff" opacity="${empty?0:.55}"></rect>
   <path d="${d.inner}" fill="url(#${id}vig)"/>
 </g>
 <g clip-path="url(#${id}o)">
@@ -140,10 +131,9 @@ ${d.label(id, name, sub)}
 </g>
 <path d="${d.outer}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.6"/>
 <path d="${d.outer}" fill="none" stroke="#2a2233" stroke-opacity=".18" stroke-width=".8"/>
-${o.nocap ? '' : d.cap(id)}
-${d.tag ? d.tag(id, name) : ''}
+${d.cap(id)}
 </svg>`;
   }
 
-  window.Bottles = { render, DESIGNS, esc };
+  window.Bottles = { render };
 })();

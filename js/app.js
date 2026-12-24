@@ -27,22 +27,17 @@ function deepOf(){
   return hex(a.map(v => v * Math.min(1, 74 / Math.max(lum, 1))));
 }
 
-let gl = null;
-try { const { createScene } = await import('./scene.js?v=3'); gl = createScene($('#gl'), $('#stage'), { still }); }
-catch (e) { console.warn('Không mở được cảnh 3D, dùng chai vẽ sẵn', e); $('#flat').hidden = false; $('#gl').hidden = true; $('#drag').hidden = true; $('#tags').hidden = true; }
-window.pha3d = gl;
+/* Cảnh 3D tải sau khi nút bấm đã hiện; trong lúc chờ, gl = null và các nút dùng hình đơn giản */
+let gl = null, ORB = [], THUMB = {};
 const tone = ids => hex(rich(colorOf(ids), 1.35));
-const ORB = gl ? gl.orbs(STYLES.map(s => K.map(k => tone(s.p[k])))) : [];
-const THUMB = gl ? gl.thumbs([3, 1, 2, 4]) : {};
-/* tải sẵn ảnh nguyên liệu để đổi tầng không bị chớp */
-addEventListener('load', () => { for (const id in ALL) new Image().src = `assets/nl/${id}.jpg`; });
+const no3d = () => !$('#flat').hidden;
 
 function paint(){
   const any = K.map(k => st[k]).find(l => l.length) || [];
   const c = Object.fromEntries(K.map(k => [k, hex(rich(colorOf(st[k].length ? st[k] : any) || [232, 200, 190], 1.3))]));
   const deep = deepOf(); document.documentElement.style.setProperty('--deep', deep);
   if (gl) { gl.setShape(st.shape); gl.setColors(c.top, c.heart, c.base, deep); if ($('#result').hidden && !document.body.classList.contains('brewing')) gl.setLevel([0, .3, .52, .74][K.filter(k => st[k].length).length]); gl.paint(); }
-  else $('#flat').innerHTML = window.Bottles.render(st.shape, { top: c.top, mid: c.heart, base: c.base, name: st.name || 'Tên của bạn', sub: 'EAU DE PARFUM', width: 240, empty: !any.length });
+  else if (no3d()) $('#flat').innerHTML = window.Bottles.render(st.shape, { top: c.top, mid: c.heart, base: c.base, name: st.name || 'Tên của bạn', sub: 'EAU DE PARFUM', width: 240, empty: !any.length });
   K.forEach(k => { $(`.tags [data-k=${k}] span`).textContent = st[k].map(short).join(', '); });
 }
 const SHAPES = [[3, 'Pha lê'], [1, 'Cổ điển'], [2, 'Giọt sương'], [4, 'Trăng tròn']];
@@ -54,7 +49,7 @@ function draw(){
   $('#tiers').innerHTML = K.map(k => btn(`data-k="${k}"`, k === st.tier, `${TIERS[k].name}${st[k].length ? ` (${st[k].length})` : ''}`)).join('');
   $('#tierNote').textContent = { top: 'Ngửi thấy ngay khi vừa xịt, bay hơi sau 15 đến 30 phút.', heart: 'Hiện rõ khi hương đầu tan, kéo dài vài giờ.', base: 'Đọng lại lâu nhất trên da và quần áo.' }[st.tier];
   $('#notes').innerHTML = NOTES[st.tier].map(n => { const on = st[st.tier].includes(n.id);
-    return btn(`data-n="${n.id}"`, on, `<i style="background-color:${n.c};background-image:url(assets/nl/${n.id}.jpg)"></i><span>${esc(short(n.id))}</span>`, !on && st[st.tier].length >= MAX ? 'disabled' : ''); }).join('');
+    return btn(`data-n="${n.id}"`, on, `<i style="background-color:${n.c};background-image:url(assets/nl/${n.id}.webp)"></i><span>${esc(short(n.id))}</span>`, !on && st[st.tier].length >= MAX ? 'disabled' : ''); }).join('');
   const pic = (k, w) => THUMB[k] ? `<img src="${THUMB[k]}" alt="">` : window.Bottles.render(k, { top: '#ffffff', mid: '#ffffff', base: '#ffffff', empty: true, name: ' ', sub: ' ', width: w });
   $('#shapes').innerHTML = SHAPES.map(([k, n]) => btn(`data-d="${k}"`, k === st.shape, pic(k, 44) + n)).join('');
   $('#shapePic').innerHTML = pic(st.shape, 24); $('#shapeNow').textContent = SHAPES.find(x => x[0] === st.shape)[1];
@@ -102,6 +97,7 @@ const SITE = 'tiboworld.com/phahuong', SIZE = { post: [1080, 1350], story: [1080
 let fmt = 'post', shotURL = '', shotBlob = null, shotRun = 0;
 const picture = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 async function base(w, h){
+  await ready3d;
   if (gl) { gl.setName(st.name || 'Pha Hương'); const c = gl.capture(w, h); setName(); return c; }
   const c = document.createElement('canvas'), x = c.getContext('2d'), bg = await picture('assets/rung-mo.jpg'), k = Math.max(w / bg.width, h / bg.height);
   c.width = w; c.height = h; x.drawImage(bg, (w - bg.width * k) / 2, (h - bg.height * k) / 2, bg.width * k, bg.height * k);
@@ -210,7 +206,7 @@ function suggest(){
   const [s, p] = list.find(x => x[1] === hero) || list[0], first = p === list[0][1]; hero = p;
   $('#sex').innerHTML = Object.keys(SEX).map(k => btn(`data-g="${k}"`, k === sex, SEX[k])).join('');
   const mine = K.flatMap(k => st[k]), theirs = [...new Set([...p.t, ...p.h, ...p.ba])], same = mine.filter(i => theirs.includes(i)), extra = theirs.filter(i => !mine.includes(i));
-  const dot = i => `<li><i style="background-color:${ALL[i].c};background-image:url(assets/nl/${i}.jpg)"></i>${esc(short(i))}</li>`;
+  const dot = i => `<li><i style="background-color:${ALL[i].c};background-image:url(assets/nl/${i}.webp)"></i>${esc(short(i))}</li>`;
   const shops = shopsOf(p), main = shops[0], store = storeOf(p), full = esc(`${p.b} ${p.n}`);
   $('#best').innerHTML = `
     <div class="niche"><p class="pct"><b>${s}%</b> giống${first ? ' nhất' : ''}</p>${photo(p, 150)}</div>
@@ -233,21 +229,42 @@ $('#matches').onclick = e => { const b = e.target.closest('button'); if (!b) ret
 document.addEventListener('error', e => { const i = e.target; if (i.tagName !== 'IMG' || !i.closest('.niche')) return; const b = i.closest('[data-p]'), p = b ? PERFUMES.find(x => slug(x) === b.dataset.p) : hero; i.insertAdjacentHTML('afterend', drawn(p, b ? 84 : 150)); i.remove(); }, true);
 const view = r => { $('#mixer').hidden = r; $('#result').hidden = !r; document.body.classList.toggle('done', r); $('#brew').textContent = r ? 'Pha chai khác' : 'Điều chế'; $('#panel').scrollTop = 0; draw(); if (r) $('#brew').textContent = 'Pha chai khác'; };
 $('#edit').onclick = () => { setHash(''); view(false); $('#styles button').focus({ preventScroll: true }); };
-$('#brew').onclick = () => {
+$('#brew').onclick = async () => {
   if (!$('#result').hidden) { K.forEach(k => { st[k] = []; }); st.styles = []; if (guest) { guest = false; try { st.name = JSON.parse(localStorage.getItem('ph_name')) || ''; } catch (e) { st.name = ''; } $('#uname').value = st.name; setName(); } setHash(''); $('#q').value = $('#say').textContent = ''; view(false); return; }
   const one = k => st[k].length ? short(st[k][0]).toLowerCase() : 'một chút hương nền', b = $('#brew');
   Track.event('brew', recipe());
   if (innerWidth <= 820) scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
   const done = () => { document.body.classList.remove('brewing'); b.disabled = false; result(); view(true); setHash(recipeHash()); $('#rname').focus({ preventScroll: true }); };
+  const busy = () => { document.body.classList.add('brewing'); b.disabled = true; b.textContent = 'Đang điều chế'; };
+  if (!gl && !no3d()) { busy(); $('#step').textContent = 'Đang chuẩn bị chai'; await Promise.race([ready3d, new Promise(r => setTimeout(r, 8000))]); }
   if (!gl) { done(); return; }
-  document.body.classList.add('brewing'); b.disabled = true; b.textContent = 'Đang điều chế';
+  busy();
   gl.brew({ step: i => { $('#step').textContent = ['Mở nắp', `Thêm hương cuối: ${one('base')}`, `Thêm hương giữa: ${one('heart')}`, `Thêm hương đầu: ${one('top')}`, 'Tìm chai thật gần giống nhất'][i]; }, done });
 };
 
-setName(); draw();
+async function load3d(){
+  await new Promise(r => setTimeout(r, 50)); /* để trình duyệt vẽ xong phần nút trước */
+  try {
+    import('../vendor/three.core.min.js').catch(() => {}); /* tải song song cho nhanh */
+    const { createScene } = await import('./scene.js' + new URL(import.meta.url).search);
+    const scene = createScene($('#gl'), $('#stage'), { still });
+    ORB = scene.orbs(STYLES.map(s => K.map(k => tone(s.p[k])))); THUMB = scene.thumbs([3, 1, 2, 4]);
+    gl = scene;
+    $('#tags').hidden = $('#drag').hidden = false;
+    const b = $('#brew'), label = b.textContent, off = b.disabled;
+    setName(); keep($('#mixer'));
+    if (!$('#result').hidden) { gl.setLevel(1); b.textContent = label; b.disabled = off; }
+    gl.start();
+    document.fonts?.load('600 100px "Noto Serif Display"', 'ế').then(() => document.fonts.ready).then(() => { gl.refreshLabel(); gl.paint(); });
+  } catch (e) { console.warn('Không mở được cảnh 3D, dùng chai vẽ sẵn', e); $('#flat').hidden = false; $('#gl').hidden = true; paint(); }
+}
+
+/* khách bắt đầu chọn mới tải sẵn ảnh các tầng còn lại, để đổi tầng không bị chớp */
+$('#mixer').addEventListener('pointerdown', () => { for (const id in ALL) new Image().src = `assets/nl/${id}.webp`; }, { once: true });
+draw();
 addEventListener('hashchange', openShared);
-if (gl) { gl.start(); document.fonts?.load('600 100px "Noto Serif Display"', 'ế').then(() => document.fonts.ready).then(() => { gl.refreshLabel(); gl.paint(); }); }
 openShared();
+const ready3d = load3d();
 
 /* đọc danh sách chai từ Google Sheet, cột ghi trong apps-script/HUONG-DAN.md */
 function parseCSV(text){
